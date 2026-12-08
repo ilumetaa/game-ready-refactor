@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## SMASHDOWN project rules
+- Game code in `src/game/` is the user's and must not be changed in behaviour; it loads browser-only via `ClientOnly` + `React.lazy` in `src/routes/index.tsx` (WebGL/DOM at import).
+- The game calls fixed URLs `/api/auth/{me,login,register,logout}` and `/api/mp`; these are server routes under `src/routes/api/` — keep those paths.
+- Accounts are the game's own (scrypt + HttpOnly session cookie, `src/lib/auth.server.ts`), not Supabase Auth: guests must work with no sign-up.
+- Room state is persisted in the database via `supabaseAdmin`; writes use optimistic version checks through the `sd_mp_save` RPC (no TCP Postgres on Workers, so no advisory-lock transactions).
+- `scripts/*.mjs` are playtests against a running server (`BASE=http://localhost:8080`); `accounts.mjs` tail needs direct `pg` and is not runnable here.
